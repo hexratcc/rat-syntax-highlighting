@@ -1,0 +1,256 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "rat IR",
+  "scopeName": "source.ratir",
+  "patterns": [
+    { "include": "#ansi" },
+    { "include": "#comment" },
+    { "include": "#directive" },
+    { "include": "#function-header" },
+    { "include": "#global-decl" },
+    { "include": "#opcode" },
+    { "include": "#node-body" }
+  ],
+  "repository": {
+    "ansi": {
+      "comment": "-ftext-emitter always writes color escapes",
+      "name": "comment.block.ansi.ratir",
+      "match": "\\x1b\\[[0-9;]*m"
+    },
+    "comment": {
+      "match": "^\\s*(;).*$",
+      "name": "comment.line.semicolon.ratir",
+      "captures": {
+        "1": { "name": "punctuation.definition.comment.ratir" }
+      }
+    },
+    "directive": {
+      "patterns": [
+        {
+          "match": "^\\s*(@name)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.control.directive.ratir" },
+            "2": { "name": "string.unquoted.test-name.ratir" }
+          }
+        },
+        {
+          "match": "^\\s*(@passes)\\b(.*)$",
+          "captures": {
+            "1": { "name": "keyword.control.directive.ratir" },
+            "2": {
+              "patterns": [
+                { "match": "[\\w-]+", "name": "entity.name.function.pass.ratir" }
+              ]
+            }
+          }
+        },
+        {
+          "match": "^\\s*(@\\w+)",
+          "captures": {
+            "1": { "name": "keyword.control.directive.ratir" }
+          }
+        }
+      ]
+    },
+    "function-header": {
+      "match": "^\\s*(func)\\s+([^\\s(]+)",
+      "captures": {
+        "1": { "name": "storage.type.function.ratir" },
+        "2": { "name": "entity.name.function.ratir" }
+      }
+    },
+    "global-decl": {
+      "match": "^\\s*(const|var)\\s+([^\\s:]+)",
+      "captures": {
+        "1": { "name": "storage.type.global.ratir" },
+        "2": { "name": "entity.name.variable.global.ratir" }
+      }
+    },
+    "opcode": {
+      "comment": "the mnemonic sits between ' = ' and ' : ', see opcode.cpp",
+      "patterns": [
+        {
+          "begin": "(?<= = )\\s*(call)(?=\\s*:)",
+          "beginCaptures": {
+            "1": { "name": "keyword.control.call.ratir" }
+          },
+          "end": "$",
+          "patterns": [
+            { "include": "#callee" },
+            { "include": "#node-body" }
+          ]
+        },
+        {
+          "begin": "(?<= = )\\s*(global)(?=\\s*:)",
+          "beginCaptures": {
+            "1": { "name": "keyword.other.memory.ratir" }
+          },
+          "end": "$",
+          "patterns": [
+            { "include": "#symbol" },
+            { "include": "#node-body" }
+          ]
+        },
+        {
+          "match": "(?<= = )\\s*(start|stop|return|region|if|switch|proj|phi|asm)(?=\\s*:)",
+          "captures": { "1": { "name": "keyword.control.ratir" } }
+        },
+        {
+          "match": "(?<= = )\\s*(load|store|alloc|stackalloc|stacksave|stackrestore)(?=\\s*:)",
+          "captures": { "1": { "name": "keyword.other.memory.ratir" } }
+        },
+        {
+          "match": "(?<= = )\\s*(const)(?=\\s*:)",
+          "captures": { "1": { "name": "keyword.other.constant.ratir" } }
+        },
+        {
+          "match": "(?<= = )\\s*(splat|extract|pack|shuffle|select)(?=\\s*:)",
+          "captures": { "1": { "name": "support.function.vector.ratir" } }
+        },
+        {
+          "match": "(?<= = )\\s*(add|sub|mul|sdiv|udiv|srem|urem|and|or|xor|shl|lshr|ashr|rotl|rotr|fadd|fsub|fmul|fdiv|neg|not|clz|ctz|popcnt|bswap|fneg|fsqrt|fabs|eq|ne|slt|sle|ult|ule|feq|fne|flt|fle|fgt|fge|trunc|sext|zext|sitofp|uitofp|fptosi|fptoui|fpext|fptrunc)(?=\\s*:)",
+          "captures": { "1": { "name": "support.function.ratir" } }
+        },
+        {
+          "comment": "mnemonics added later",
+          "match": "(?<= = )\\s*([a-z][a-z0-9_]*)(?=\\s*:)",
+          "captures": { "1": { "name": "entity.name.function.opcode.ratir" } }
+        }
+      ]
+    },
+    "callee": {
+      "match": "(\")([^\"]*)(\")",
+      "name": "string.quoted.double.ratir",
+      "captures": {
+        "1": { "name": "punctuation.definition.string.begin.ratir" },
+        "2": { "name": "entity.name.function.callee.ratir" },
+        "3": { "name": "punctuation.definition.string.end.ratir" }
+      }
+    },
+    "symbol": {
+      "match": "(\")([^\"]*)(\")",
+      "name": "string.quoted.double.ratir",
+      "captures": {
+        "1": { "name": "punctuation.definition.string.begin.ratir" },
+        "2": { "name": "entity.name.variable.global.ratir" },
+        "3": { "name": "punctuation.definition.string.end.ratir" }
+      }
+    },
+    "node-body": {
+      "patterns": [
+        { "include": "#ansi" },
+        { "include": "#string" },
+        { "include": "#index" },
+        { "include": "#null" },
+        { "include": "#arrow" },
+        { "include": "#counted-type" },
+        { "include": "#type" },
+        { "include": "#flag" },
+        { "include": "#value" },
+        { "include": "#number" },
+        { "include": "#punctuation" }
+      ]
+    },
+    "string": {
+      "comment": "every byte outside printable ASCII, and \" and \\, is a \\HH escape",
+      "begin": "\"",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.ratir" }
+      },
+      "end": "(\")|$",
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.string.end.ratir" }
+      },
+      "name": "string.quoted.double.ratir",
+      "patterns": [
+        { "match": "\\\\[0-9a-fA-F]{2}", "name": "constant.character.escape.ratir" },
+        { "match": "\\\\", "name": "invalid.illegal.escape.ratir" }
+      ]
+    },
+    "index": {
+      "comment": "proj index and lane selector, not a comment",
+      "match": "(#)(\\d+)",
+      "name": "constant.numeric.index.ratir",
+      "captures": {
+        "1": { "name": "punctuation.definition.constant.ratir" }
+      }
+    },
+    "null": {
+      "match": "<null>",
+      "name": "constant.language.null.ratir"
+    },
+    "arrow": {
+      "match": "->",
+      "name": "keyword.operator.arrow.ratir"
+    },
+    "counted-type": {
+      "comment": "vector <N x T> and array [N x T], may nest",
+      "patterns": [
+        {
+          "begin": "(<)(?=\\d+ x )",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.type.begin.ratir" }
+          },
+          "end": ">|$",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.type.end.ratir" }
+          },
+          "name": "meta.type.vector.ratir",
+          "patterns": [{ "include": "#counted-type-inner" }]
+        },
+        {
+          "begin": "(\\[)(?=\\d+ x )",
+          "beginCaptures": {
+            "1": { "name": "punctuation.definition.type.begin.ratir" }
+          },
+          "end": "\\]|$",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.type.end.ratir" }
+          },
+          "name": "meta.type.array.ratir",
+          "patterns": [{ "include": "#counted-type-inner" }]
+        }
+      ]
+    },
+    "counted-type-inner": {
+      "patterns": [
+        { "match": "\\b\\d+\\b", "name": "constant.numeric.count.ratir" },
+        { "match": "\\bx\\b", "name": "keyword.operator.times.ratir" },
+        { "include": "#counted-type" },
+        { "include": "#type" },
+        { "include": "#punctuation" }
+      ]
+    },
+    "type": {
+      "patterns": [
+        { "match": "\\b(?:i|f)\\d+\\b", "name": "support.type.primitive.ratir" },
+        { "match": "\\b(?:ptr|void)\\b", "name": "support.type.primitive.ratir" },
+        { "match": "\\b(?:ctrl|mem)\\b", "name": "storage.type.token.ratir" }
+      ]
+    },
+    "flag": {
+      "patterns": [
+        { "match": "\\b(?:loop|volatile|nsw|fixed|restrict|noinline)\\b", "name": "storage.modifier.ratir" },
+        { "match": "\\bof\\b", "name": "keyword.other.of.ratir" }
+      ]
+    },
+    "value": {
+      "comment": "node ref vN, also right after a color escape",
+      "match": "(?:(?<=\\x1b\\[\\d\\dm)|(?<=\\x1b\\[\\dm)|(?<!\\w))v\\d+\\b",
+      "name": "variable.other.ratir"
+    },
+    "number": {
+      "match": "(?<!\\w)-?\\d+\\b",
+      "name": "constant.numeric.ratir"
+    },
+    "punctuation": {
+      "patterns": [
+        { "match": "=", "name": "keyword.operator.assignment.ratir" },
+        { "match": ":", "name": "punctuation.separator.type.ratir" },
+        { "match": ",", "name": "punctuation.separator.comma.ratir" },
+        { "match": "[()]", "name": "punctuation.section.parens.ratir" },
+        { "match": "[{}]", "name": "punctuation.section.block.ratir" }
+      ]
+    }
+  }
+}

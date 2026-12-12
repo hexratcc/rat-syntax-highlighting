@@ -1,0 +1,48 @@
+{
+  "name": "rat-syntax-highlighting",
+  "displayName": "rat syntax highlighting",
+  "description": "Syntax highlighting for the rat compiler suite",
+  "version": "0.0.1",
+  "publisher": "hexratcc",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hexratcc/rat-syntax-highlighting.git"
+  },
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "rat",
+    "ir",
+    "compiler",
+    "sea of nodes"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ratir",
+        "aliases": [
+          "rat IR",
+          "ratir"
+        ],
+        "extensions": [
+          ".rat",
+          ".ratir"
+        ],
+        "firstLine": "^(@name\\b|func \\S+\\(.*\\) -> |(const|var) \\S+ : )",
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "ratir",
+        "scopeName": "source.ratir",
+        "path": "./syntaxes/ratir.tmLanguage.json"
+      }
+    ]
+  }
+}
